@@ -1,0 +1,15 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="102" fill="#1D6FBF"/>
+  <!-- Ruler body -->
+  <rect x="68" y="192" width="376" height="128" rx="14" fill="white"/>
+  <!-- Tick marks (major = tall, minor = short), evenly spaced -->
+  <rect x="115" y="192" width="7" height="64" rx="3.5" fill="#1D6FBF"/>
+  <rect x="162" y="192" width="5" height="40" rx="2.5" fill="#1D6FBF" opacity="0.5"/>
+  <rect x="209" y="192" width="7" height="52" rx="3.5" fill="#1D6FBF" opacity="0.75"/>
+  <rect x="256" y="192" width="7" height="64" rx="3.5" fill="#1D6FBF"/>
+  <rect x="303" y="192" width="5" height="40" rx="2.5" fill="#1D6FBF" opacity="0.5"/>
+  <rect x="350" y="192" width="7" height="52" rx="3.5" fill="#1D6FBF" opacity="0.75"/>
+  <rect x="397" y="192" width="7" height="64" rx="3.5" fill="#1D6FBF"/>
+  <!-- Arrow accent -->
+  <text x="256" y="310" font-family="Arial, sans-serif" font-size="38" font-weight="700" fill="#1D6FBF" text-anchor="middle" opacity="0.85">mm ↔ in</text>
+</svg>
