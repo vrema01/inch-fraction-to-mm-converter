@@ -1,0 +1,90 @@
+name: Build standalone apps
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: MeasurementConverter.exe
+          - os: macos-latest
+            artifact: MeasurementConverter.app
+          - os: ubuntu-latest
+            artifact: MeasurementConverter
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Linux GUI deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk libtk8.6
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-build.txt
+
+      - name: Build
+        run: python -m PyInstaller --noconfirm MeasurementConverter.spec
+
+      - name: Package macOS app
+        if: runner.os == 'macOS'
+        run: |
+          cd dist
+          if [ -d MeasurementConverter.app ]; then
+            ditto -c -k --sequesterRsrc --keepParent MeasurementConverter.app MeasurementConverter-macOS.zip
+          else
+            zip -r MeasurementConverter-macOS.zip MeasurementConverter
+          fi
+
+      - name: Package Windows (onedir)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/MeasurementConverter -DestinationPath dist/MeasurementConverter-Windows.zip
+
+      - name: Package Linux (onedir)
+        if: runner.os == 'Linux'
+        run: |
+          cd dist
+          chmod +x MeasurementConverter/MeasurementConverter
+          tar -czf MeasurementConverter-Linux.tar.gz MeasurementConverter
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ runner.os }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/MeasurementConverter
+            dist/MeasurementConverter.app
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/MeasurementConverter-Windows.zip
+            dist/MeasurementConverter-macOS.zip
+            dist/MeasurementConverter-Linux.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
